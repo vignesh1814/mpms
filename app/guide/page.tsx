@@ -1,5 +1,3 @@
-import { redirect } from "next/navigation";
-
 export default function GuidePage() {
-  redirect("/guide/dashboard");
+  return <div>Guide Portal</div>;
 }
