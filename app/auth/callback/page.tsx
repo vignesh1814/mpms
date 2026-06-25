@@ -8,67 +8,53 @@ export default function AuthCallback() {
   const router = useRouter();
 
   useEffect(() => {
-    checkRole();
+    handleCallback();
   }, []);
 
-  const checkRole = async () => {
+  const handleCallback = async () => {
+    // Exchange OAuth code for a session
+    await supabase.auth.exchangeCodeForSession(window.location.href);
+
     const {
       data: { user },
     } = await supabase.auth.getUser();
 
     if (!user) {
-      router.push("/login");
+      router.replace("/login");
       return;
     }
 
-    const { data, error } =
-      await supabase
-        .from("users")
-        .select("role")
-        .eq("email", user.email)
-        .single();
+    const { data, error } = await supabase
+      .from("users")
+      .select("role")
+      .eq("email", user.email)
+      .single();
 
     if (error || !data) {
       alert("User not found");
-      router.push("/login");
+      router.replace("/login");
       return;
     }
 
-    const role = data.role;
+    switch (data.role) {
+      case "Coordinator":
+        router.replace("/coordinator/dashboard");
+        break;
 
-    if (role === "Coordinator") {
-      router.push(
-        "/coordinator/dashboard"
-      );
-    }
+      case "Student":
+        router.replace("/student/dashboard");
+        break;
 
-    else if (
-      role === "Student"
-    ) {
-      router.push(
-        "/student/dashboard"
-      );
-    }
+      case "Guide":
+        router.replace("/guide/dashboard");
+        break;
 
-    else if (
-      role === "Guide"
-    ) {
-      router.push(
-        "/guide/dashboard"
-      );
-    }
+      case "Panel":
+        router.replace("/panel/dashboard");
+        break;
 
-    else if (
-      role === "Panel"
-    ) {
-      router.push(
-        "/panel/dashboard"
-      );
-    }
-
-    else {
-      alert("Invalid role");
-      router.push("/login");
+      default:
+        router.replace("/login");
     }
   };
 
@@ -77,8 +63,7 @@ export default function AuthCallback() {
       style={{
         minHeight: "100vh",
         display: "flex",
-        justifyContent:
-          "center",
+        justifyContent: "center",
         alignItems: "center",
         background: "#0f172a",
         color: "white",
