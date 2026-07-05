@@ -56,6 +56,12 @@ jobs:
       - name: Verify Docker is accessible
         run: docker --version && docker compose version
 
+      - name: Rename Docker-compose.yml to docker-compose.yml
+        run: |
+          if [ -f "Docker-compose.yml" ]; then
+            cp Docker-compose.yml docker-compose.yml
+          fi
+
       - name: Create .env file
         run: |
           cat << EOF > .env
