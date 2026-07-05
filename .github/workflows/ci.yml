@@ -2,9 +2,9 @@ name: CI/CD — MPMS (Major Project Management System)
 
 on:
   push:
-    branches: [main, develop]
+    branches: [main, master, develop]
   pull_request:
-    branches: [main, develop]
+    branches: [main, master, develop]
 
 env:
   PATH: /opt/jmeter/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin
@@ -41,13 +41,13 @@ jobs:
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
 
   # ────────────────────────────────────────────────────────────────
-  # JOB 2 — Docker Build & Deploy (only on push to main)
+  # JOB 2 — Docker Build & Deploy (only on push to main/master)
   # ────────────────────────────────────────────────────────────────
   deploy:
     name: Build & Deploy Docker Container
     runs-on: gamma
     needs: lint-and-build
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') && github.event_name == 'push'
 
     steps:
       - name: Checkout code
